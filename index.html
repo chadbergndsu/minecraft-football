@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>Minecraft Football</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=IBM+Plex+Sans:wght@400;600;700&display=swap" rel="stylesheet">
@@ -540,6 +541,7 @@
         <button type="button" data-d="hard">Hard</button>
       </div>
       <button class="big" id="startBtn">Kick off</button>
+      <p style="margin-top:10px;font-size:0.75rem;color:#8a9a7a">or press Enter</p>
     </div>
   </div>
 
@@ -889,6 +891,14 @@ import {
 
   // ---------- Input ----------
   window.addEventListener('keydown', e => {
+    const startHidden = document.getElementById('startOverlay').classList.contains('hidden');
+    const endHidden = document.getElementById('endOverlay').classList.contains('hidden');
+    if ((!startHidden || !endHidden) && (e.code === 'Enter' || e.code === 'Space')) {
+      e.preventDefault();
+      kickOff();
+      return;
+    }
+
     keys[e.code] = true;
     if (['Space', 'Tab'].includes(e.code)) e.preventDefault();
     if (e.code === 'KeyP' && running) {
@@ -904,9 +914,7 @@ import {
     if (e.code === 'KeyQ') passBall();
   });
   window.addEventListener('keyup', e => {
-    if (e.code === 'Space' && running && !paused) {
-      releaseKick();
-    }
+    if (e.code === 'Space' && running && !paused) releaseKick();
     keys[e.code] = false;
   });
 
@@ -949,18 +957,17 @@ import {
     sfx('ui');
   });
 
-  document.getElementById('startBtn').onclick = () => {
+  function kickOff() {
     ensureAudio();
     sfx('whistle');
     document.getElementById('startOverlay').classList.add('hidden');
-    startMatch();
-  };
-  document.getElementById('againBtn').onclick = () => {
-    ensureAudio();
     document.getElementById('endOverlay').classList.add('hidden');
     startMatch();
-  };
-  document.getElementById('resumeBtn').onclick = () => togglePause(false);
+  }
+
+  document.getElementById('startBtn').addEventListener('click', kickOff);
+  document.getElementById('againBtn').addEventListener('click', kickOff);
+  document.getElementById('resumeBtn').addEventListener('click', () => togglePause(false));
 
   // Touch controls
   const isCoarse = matchMedia('(pointer: coarse)').matches || matchMedia('(max-width: 700px)').matches;
