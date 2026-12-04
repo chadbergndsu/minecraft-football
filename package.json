@@ -1,0 +1,12 @@
+{
+  "name": "minecraft-football",
+  "private": true,
+  "version": "2.0.0",
+  "description": "Sheep-ball browser football with villagers and creeper bombs",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/**/*.test.mjs",
+    "serve": "npx --yes serve ."
+  },
+  "license": "MIT"
+}

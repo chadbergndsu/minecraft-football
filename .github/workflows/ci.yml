@@ -10,6 +10,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Smoke check
         run: |
           set -euo pipefail
@@ -19,6 +24,8 @@ jobs:
             echo "missing index.html"
             exit 1
           fi
+          test -f lib/core.mjs
+          test -f package.json
           # Secret scan excludes workflow/docs (pattern text lives in CI yml)
           if git grep -nE "sk_live_[A-Za-z0-9]+|sk_test_[A-Za-z0-9]{20,}|BEGIN RSA PRIVATE KEY|BEGIN OPENSSH PRIVATE KEY|BEGIN PRIVATE KEY" \
             -- . \
@@ -31,6 +38,9 @@ jobs:
             exit 1
           fi
           echo "OK"
+
       - name: Health file
         run: test -f health.json || test -f public/health.json
 
+      - name: Unit tests
+        run: npm test
